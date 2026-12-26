@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="웨딩샘터 예배" />
+  <title>웨딩샘터 가정예배 | Evening Sanctuary</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Firebase Compat SDK (v10) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --bg-deep: #0B1120;
+      --bg-surface: #111827;
+      --glass-bg: rgba(30, 41, 59, 0.55);
+      --glass-bg-strong: rgba(15, 23, 42, 0.85);
+      --glass-border: rgba(229, 192, 123, 0.18);
+      --glass-border-subtle: rgba(148, 163, 184, 0.14);
+      --gold-light: #F3D9A4;
+      --gold-main: #E5C07B;
+      --gold-deep: #B88B4A;
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --emerald: #34D399;
+      --rose: #FB7185;
+      --worship-font-size: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(229, 192, 123, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(56, 189, 248, 0.08) 0%, transparent 45%);
+      background-attachment: fixed;
+    }
+
+    .serif {
+      font-family: 'Noto Serif KR', serif;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding: env(safe-area-inset-top, 16px) 18px 110px;
+      position: relative;
+    }
+
+    /* Top Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0 18px;
+    }
+
+    .family-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding: 8px 14px;
+      border-radius: 999px;
+      color: var(--gold-light);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .family-pill:active {
+      transform: scale(0.97);
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border-subtle);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover, .icon-btn.active {
+      border-color: var(--gold-main);
+      color: var(--gold-light);
+    }
+
+    /* Cards */
+    .glass-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border-subtle);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 22px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .glass-card.gold-accent {
+      border-color: var(--glass-border);
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.68), rgba(15, 23, 42, 0.78));
+    }
+
+    .section-label {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold-main);
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Buttons */
+    .btn-gold {
+      width: 100%;
+      padding: 15px 18px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #F3D9A4 0%, #D4AF37 55%, #B88B4A 100%);
+      color: #0B1120;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(212, 175, 55, 0.25);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-gold:active {
+      transform: scale(0.98);
+    }
+
+    .btn-outline {
+      padding: 11px 16px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px solid var(--glass-border);
+      color: var(--gold-light);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-outline:active {
+      transform: scale(0.97);
+    }
+
+    .btn-ghost {
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid var(--glass-border-subtle);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Home Ring Section */
+    .hero-ring-wrap {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .ring-box {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      flex-shrink: 0;
+    }
+
+    .ring-box svg {
+      transform: rotate(-90deg);
+      width: 96px;
+      height: 96px;
+    }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .ring-percent {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--gold-light);
+      line-height: 1.1;
+    }
+
+    .ring-sub {
+      font-size: 10px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .week-dots {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .week-dot {
+      flex: 1;
+      text-align: center;
+      padding: 6px 0;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px solid var(--glass-border-subtle);
+      color: var(--text-muted);
+    }
+
+    .week-dot.done {
+      background: rgba(229, 192, 123, 0.16);
+      border-color: var(--gold-main);
+      color: var(--gold-light);
+    }
+
+    /* Floating Glass Pill Bottom Nav */
+    .floating-nav {
+      position: fixed;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 36px);
+      max-width: 420px;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(229, 192, 123, 0.22);
+      border-radius: 999px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+      z-index: 40;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 10px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, rgba(229, 192, 123, 0.22), rgba(184, 139, 74, 0.14));
+      color: var(--gold-light);
+      box-shadow: inset 0 0 0 1px rgba(229, 192, 123, 0.3);
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Worship Progress Bar (Story Style) */
+    .story-bar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      margin-bottom: 14px;
+    }
+
+    .story-seg {
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(148, 163, 184, 0.2);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .story-seg.filled {
+      background: linear-gradient(90deg, var(--gold-deep), var(--gold-light));
+    }
+
+    .story-seg.current {
+      background: var(--gold-light);
+      box-shadow: 0 0 8px rgba(243, 217, 164, 0.6);
+    }
+
+    .worship-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .step-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold-main);
+    }
+
+    .font-controls {
+      display: flex;
+      gap: 6px;
+    }
+
+    .worship-body {
+      font-size: var(--worship-font-size);
+      line-height: 1.8;
+      color: #E2E8F0;
+    }
+
+    .quote-box {
+      background: rgba(15, 23, 42, 0.65);
+      border-left: 3px solid var(--gold-main);
+      border-radius: 0 14px 14px 0;
+      padding: 16px;
+      margin: 14px 0;
+      font-size: var(--worship-font-size);
+      line-height: 1.75;
+    }
+
+    .toggle-pills {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--glass-border-subtle);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+
+    .toggle-pill {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toggle-pill.active {
+      background: rgba(229, 192, 123, 0.2);
+      color: var(--gold-light);
+    }
+
+    /* Inputs & Textareas */
+    .input-dark, .textarea-dark, .select-dark {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--glass-border-subtle);
+      border-radius: 14px;
+      padding: 12px 14px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .input-dark:focus, .textarea-dark:focus, .select-dark:focus {
+      border-color: var(--gold-main);
+    }
+
+    .textarea-dark {
+      min-height: 92px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    /* Song Item */
+    .song-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--glass-border-subtle);
+      margin-bottom: 10px;
+    }
+
+    .song-play {
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: rgba(251, 113, 133, 0.16);
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      color: #FDA4AF;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* Checklist & Prayer Items */
+    .prayer-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--glass-border-subtle);
+      margin-bottom: 10px;
+    }
+
+    .prayer-check {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--gold-main);
+      margin-top: 2px;
+      cursor: pointer;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(229, 192, 123, 0.14);
+      color: var(--gold-light);
+      margin-right: 6px;
+    }
+
+    .tag.done {
+      background: rgba(52, 211, 153, 0.15);
+      color: var(--emerald);
+    }
+
+    /* Step Nav Footer */
+    .step-nav {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    /* Timeline */
+    .timeline {
+      position: relative;
+      padding-left: 22px;
+      border-left: 2px solid rgba(229, 192, 123, 0.25);
+      margin-left: 6px;
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 18px;
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: -29px;
+      top: 16px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--gold-main);
+      box-shadow: 0 0 10px rgba(229, 192, 123, 0.6);
+    }
+
+    /* Role Cards (Husband / Wife) */
+    .role-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .role-card {
+      padding: 16px 12px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--glass-border-subtle);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .role-card.active {
+      background: rgba(229, 192, 123, 0.16);
+      border-color: var(--gold-main);
+      box-shadow: 0 0 16px rgba(229, 192, 123, 0.15);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 460px;
+      max-height: 86dvh;
+      overflow-y: auto;
+      background: #0F172A;
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 22px 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      animation: slideUp 0.22s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .status-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .status-badge.ok {
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--emerald);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+    }
+
+    .status-badge.wait {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-secondary);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid var(--glass-border-subtle);
+      border-radius: 14px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--gold-light);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--gold-main);
+      color: var(--gold-light);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--glass-border-subtle);
+      margin: 14px 0;
+    }
+
+    .muted {
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast">알림</div>
+
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <button class="family-pill" onclick="openFamilyModal()">
+        <span>🕯️</span>
+        <span id="currentFamilyLabel">가정 선택</span>
+        <span style="opacity:0.7;font-size:11px;">▾</span>
+      </button>
+      <button class="icon-btn" onclick="openAdminModal()" title="관리자 현황판">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- VIEW 1: HOME -->
+    <section id="view-home" class="view active">
+      <div class="glass-card gold-accent">
+        <div class="section-label">EVENING SANCTUARY · 이번 달 예배 현황</div>
+        <div class="hero-ring-wrap">
+          <div class="ring-box">
+            <svg viewBox="0 0 96 96">
+              <circle cx="48" cy="48" r="40" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="8"></circle>
+              <circle id="progressRing" cx="48" cy="48" r="40" fill="none" stroke="url(#goldGrad)" stroke-width="8" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2" style="transition: stroke-dashoffset 0.6s ease;"></circle>
+              <defs>
+                <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#F3D9A4" />
+                  <stop offset="100%" stop-color="#B88B4A" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="ring-center">
+              <div id="ringPercent" class="ring-percent">0%</div>
+              <div id="ringCount" class="ring-sub">0 / 4주</div>
+            </div>
+          </div>
+          <div style="flex:1;">
+            <div class="serif" style="font-size:18px;font-weight:700;line-height:1.4;margin-bottom:6px;">
+              오늘 저녁, 두 사람이<br />주님 앞에 머무는 시간
+            </div>
+            <div id="homeWeekBadge" class="muted" style="font-size:12px;"></div>
+          </div>
+        </div>
+        <div class="week-dots" id="weekDots"></div>
+      </div>
+
+      <div class="glass-card">
+        <div class="section-label">THIS WEEK'S WORD · 이번 주 말씀</div>
+        <div id="homeQtTitle" class="serif" style="font-size:18px;font-weight:700;margin-bottom:6px;"></div>
+        <div id="homeQtRef" style="font-size:13px;color:var(--gold-main);font-weight:600;margin-bottom:10px;"></div>
+        <p id="homeQtPreview" class="muted" style="margin:0 0 18px;line-height:1.65;"></p>
+        <button class="btn-gold" onclick="startWorship()">
+          <span>✨</span> 오늘의 가정예배 시작하기
+        </button>
+      </div>
+
+      <div class="glass-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div class="section-label" style="margin:0;">COUPLE ROUTINE · 예배 약속 시간</div>
+          <button class="btn-ghost" onclick="toggleRoutineEdit()">변경</button>
+        </div>
+        <div id="routineDisplay" style="font-size:15px;font-weight:600;color:var(--gold-light);">매주 수요일 오후 9:30</div>
+        <div id="routineEditor" style="display:none;margin-top:12px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+            <select id="routineDay" class="select-dark">
+              <option>매주 월요일</option>
+              <option>매주 화요일</option>
+              <option selected>매주 수요일</option>
+              <option>매주 목요일</option>
+              <option>매주 금요일</option>
+              <option>매주 토요일</option>
+              <option>매주 주일</option>
+            </select>
+            <input id="routineTime" type="time" class="input-dark" value="21:30" />
+          </div>
+          <button class="btn-outline" style="width:100%;" onclick="saveRoutine()">약속 시간 저장</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: WORSHIP (7-STEP SLIDE) -->
+    <section id="view-worship" class="view">
+      <div class="story-bar" id="storyBar"></div>
+      <div class="worship-toolbar">
+        <div id="stepBadge" class="step-badge">STEP 1 / 7 · 마음 열기</div>
+        <div class="font-controls">
+          <button class="btn-ghost" onclick="adjustFont(-1)">가-</button>
+          <button class="btn-ghost" onclick="adjustFont(1)">가+</button>
+        </div>
+      </div>
+
+      <div id="worshipCard" class="glass-card gold-accent"></div>
+
+      <div class="step-nav">
+        <button id="prevStepBtn" class="btn-outline" onclick="moveStep(-1)">← 이전</button>
+        <button id="nextStepBtn" class="btn-gold" onclick="moveStep(1)">다음 순서 →</button>
+      </div>
+    </section>
+
+    <!-- VIEW 3: PRAYER & HISTORY -->
+    <section id="view-records" class="view">
+      <div class="toggle-pills" style="width:100%;display:grid;grid-template-columns:1fr 1fr;">
+        <button id="subTabPrayer" class="toggle-pill active" onclick="switchRecordSubTab('prayer')">기도제목</button>
+        <button id="subTabHistory" class="toggle-pill" onclick="switchRecordSubTab('history')">예배 기록</button>
+      </div>
+
+      <!-- Prayer Sub-view -->
+      <div id="record-prayer-panel">
+        <div class="glass-card">
+          <div class="section-label">NEW PRAYER · 새 기도제목 추가</div>
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <select id="newPrayerCat" class="select-dark" style="width:110px;flex-shrink:0;">
+              <option value="부부">부부</option>
+              <option value="가정">가정</option>
+              <option value="감사">감사</option>
+              <option value="직장·진로">직장·진로</option>
+            </select>
+            <input id="newPrayerText" class="input-dark" placeholder="함께 기도할 제목을 입력하세요" />
+          </div>
+          <button class="btn-outline" style="width:100%;" onclick="addPrayerFromTab()">+ 기도제목 등록</button>
+        </div>
+
+        <div class="toggle-pills">
+          <button class="toggle-pill active" data-pfilter="all" onclick="setPrayerFilter('all', this)">전체</button>
+          <button class="toggle-pill" data-pfilter="active" onclick="setPrayerFilter('active', this)">기도 중</button>
+          <button class="toggle-pill" data-pfilter="answered" onclick="setPrayerFilter('answered', this)">응답됨</button>
+        </div>
+
+        <div id="prayerListContainer"></div>
+      </div>
+
+      <!-- History Sub-view -->
+      <div id="record-history-panel" style="display:none;">
+        <div id="historyTimelineContainer"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Floating Glass Pill Nav -->
+  <nav class="floating-nav">
+    <button class="nav-item active" data-tab="home" onclick="switchTab('home')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+      <span>홈</span>
+    </button>
+    <button class="nav-item" data-tab="worship" onclick="switchTab('worship')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18"/><path d="M5 9h14"/></svg>
+      <span>예배</span>
+    </button>
+    <button class="nav-item" data-tab="records" onclick="switchTab('records')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>기도·기록</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: FAMILY SELECTOR -->
+  <div id="familyModal" class="modal-backdrop" onclick="closeBackdrop(event, 'familyModal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="serif" style="font-size:18px;font-weight:700;">우리 가정 선택</div>
+        <button class="btn-ghost" onclick="closeModal('familyModal')">닫기</button>
+      </div>
+      <div id="familyListBox" style="margin-bottom:14px;"></div>
+      <div class="divider"></div>
+      <div class="section-label">새 가정 등록</div>
+      <div style="display:flex;gap:8px;">
+        <input id="newFamilyName" class="input-dark" placeholder="예: 김철수·이영희 가정" />
+        <button class="btn-gold" style="width:auto;padding:12px 16px;flex-shrink:0;" onclick="registerFamily()">등록</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: COMPLETION -->
+  <div id="completeModal" class="modal-backdrop" onclick="closeBackdrop(event, 'completeModal')">
+    <div class="modal-sheet" style="text-align:center;">
+      <div style="font-size:42px;margin-bottom:8px;">🕯️</div>
+      <div class="serif" style="font-size:21px;font-weight:700;color:var(--gold-light);margin-bottom:8px;">
+        가정예배를 은혜롭게 마쳤습니다
+      </div>
+      <p id="completeSummary" class="muted" style="line-height:1.6;margin-bottom:18px;"></p>
+      <div id="kakaoPreview" class="quote-box" style="text-align:left;font-size:13px;white-space:pre-line;"></div>
+      <button class="btn-gold" style="margin-bottom:10px;" onclick="copyKakaoText()">💬 카카오톡 인증 문구 복사</button>
+      <button class="btn-outline" style="width:100%;" onclick="finishCompleteModal()">홈으로 돌아가기</button>
+    </div>
+  </div>
+
+  <!-- MODAL: ADMIN DASHBOARD -->
+  <div id="adminModal" class="modal-backdrop" onclick="closeBackdrop(event, 'adminModal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <div class="serif" style="font-size:18px;font-weight:700;">웨딩샘터 관리자 현황판</div>
+          <div id="syncModeBadge" style="font-size:11px;color:var(--gold-main);margin-top:2px;"></div>
+        </div>
+        <button class="btn-ghost" onclick="closeModal('adminModal')">닫기</button>
+      </div>
+
+      <!-- PIN Gate -->
+      <div id="adminPinGate">
+        <p class="muted" style="margin-top:0;">관리자 비밀번호(기본: 1234)를 입력해 주세요.</p>
+        <div style="display:flex;gap:8px;">
+          <input id="adminPinInput" type="password" inputmode="numeric" maxlength="6" class="input-dark" placeholder="PIN 4자리" />
+          <button class="btn-gold" style="width:auto;padding:12px 18px;" onclick="verifyAdminPin()">확인</button>
+        </div>
+      </div>
+
+      <!-- Admin Content -->
+      <div id="adminDashboardBody" style="display:none;">
+        <div style="margin-bottom:12px;">
+          <label class="section-label">조회 주차 선택</label>
+          <select id="adminWeekSelect" class="select-dark" onchange="renderAdminStats()"></select>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div id="statTotal" class="stat-num">0</div>
+            <div class="stat-label">등록 가정</div>
+          </div>
+          <div class="stat-box">
+            <div id="statDone" class="stat-num" style="color:var(--emerald);">0</div>
+            <div class="stat-label">예배 완료</div>
+          </div>
+          <div class="stat-box">
+            <div id="statRate" class="stat-num">0%</div>
+            <div class="stat-label">참여율</div>
+          </div>
+        </div>
+
+        <div class="section-label">가정별 예배 현황</div>
+        <div id="adminFamilyStatusList" style="margin-bottom:16px;"></div>
+
+        <div class="section-label">샘터 공유 기도제목 모아보기</div>
+        <div id="adminSharedPrayers" style="margin-bottom:16px;"></div>
+
+        <div class="divider"></div>
+        <div class="section-label">관리자 가정 추가</div>
+        <div style="display:flex;gap:8px;">
+          <input id="adminNewFamilyInput" class="input-dark" placeholder="새 가정 이름 입력" />
+          <button class="btn-outline" style="flex-shrink:0;" onclick="adminAddFamily()">추가</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // [설정 영역] Firebase 프로젝트 설정값을 아래에 붙여넣으면 실시간 DB가 연동됩니다.
+    // 비워두면 브라우저 저장소(localStorage) 기반의 로컬 모드로 즉시 동작합니다.
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const ADMIN_PIN = "1234"; // 원하시는 관리자 비밀번호로 변경하세요.
+
+    // =========================================================================
+    // Firebase 초기화 (설정이 입력된 경우에만 Firestore 활성화)
+    // =========================================================================
+    let db = null;
+    let isFirebaseLive = false;
+
+    try {
+      if (FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey !== "YOUR_API_KEY") {
+        firebase.initializeApp(FIREBASE_CONFIG);
+        db = firebase.firestore();
+        isFirebaseLive = true;
+      }
+    } catch (e) {
+      console.warn("Firebase 초기화 실패, 로컬 모드로 동작합니다:", e);
+    }
+
+    // =========================================================================
+    // 기본 콘텐츠 데이터 (예배 순서, 축복 멘트, 주기도문, 찬양, QT, 나눔 질문, 대표기도 가이드)
+    // =========================================================================
+    const BLESSINGS = [
+      "서로의 손을 잡고 눈을 맞추며 축복해 주세요.\n\"오늘 하루도 수고 많았어. 당신과 함께 가정의 제단을 쌓을 수 있어서 감사해. 주님의 평안이 우리 가정에 가득하길 축복해.\"",
+      "서로의 어깨를 토닥이며 말해 주세요.\n\"하나님께서 내게 보내주신 가장 귀한 선물인 당신을 사랑하고 축복해. 오늘 예배를 통해 우리 마음이 하나로 이어지길 소망해.\"",
+      "두 손을 모으고 서로를 향해 웃으며 인사해 주세요.\n\"바쁜 일상 속에서도 잠시 멈춰 주님 앞에 선 오늘이 참 귀해. 우리 가정의 주인이신 하나님께서 오늘 밤 우리에게 새 힘을 주실 거야.\""
+    ];
+
+    const LORDS_PRAYER = {
+      krv: `하늘에 계신 우리 아버지여\n이름이 거룩히 여김을 받으시오며\n나라가 임하시오며\n뜻이 하늘에서 이루어진 것 같이 땅에서도 이루어지이다\n오늘 우리에게 일용할 양식을 주시옵고\n우리가 우리에게 죄 지은 자를 사하여 준 것 같이\n우리 죄를 사하여 주시옵고\n우리를 시험에 들게 하지 마시옵고\n다만 악에서 구하시옵소서\n나라와 권세와 영광이 아버지께 영원히 있사옵나이다. 아멘.`,
+      nkrv: `하늘에 계신 우리 아버지,\n아버지의 이름을 거룩하게 하시며\n아버지의 나라가 오게 하시며\n아버지의 뜻이 하늘에서와 같이 땅에서도 이루어지게 하소서.\n오늘 우리에게 일용할 양식을 주시고\n우리가 우리에게 잘못한 사람을 용서하여 준 것 같이\n우리 죄를 용서하여 주시고\n우리를 시험에 빠지지 않게 하시고 악에서 구하소서.\n나라와 권능과 영광이 영원히 아버지의 것입니다. 아멘.`
+    };
+
+    const QUESTION_SETS = [
+      [
+        "이번 주 가장 감사했던 순간이나 배우자에게 고마웠던 일은 무엇인가요?",
+        "오늘 말씀에서 우리 가정에 꼭 적용해보고 싶은 한 가지는 무엇인가요?"
+      ],
+      [
+        "요즘 내 마음을 가장 무겁게 하거나 염려하게 만드는 일은 무엇인가요?",
+        "서로가 그 짐을 함께 져주기 위해 이번 주에 실천할 수 있는 작은 배려는 무엇일까요?"
+      ],
+      [
+        "최근 우리의 대화와 일상 속에서 하나님이 기뻐하실 만한 모습은 무엇이었나요?",
+        "다음 주 가정예배 전까지 우리 부부가 함께 지키고 싶은 작은 약속 하나를 정해볼까요?"
+      ]
+    ];
+
+    const CLOSING_PRAYER_GUIDE = {
+      husband: `사랑의 하나님 아버지, 오늘 하루의 끝자락에 우리 부부가 함께 모여 예배드리게 하시니 감사합니다.\n가정의 영적 제사장으로서 아내를 더욱 아끼고 사랑하게 하시고, 오늘 나눈 말씀과 기도제목 위에 주님의 선하신 인도하심이 임하게 하옵소서.\n우리 가정이 웨딩샘터와 이웃에게 따뜻한 빛을 흘려보내는 믿음의 가정이 되게 하옵소서.\n예수님의 이름으로 기도드립니다. 아멘.`,
+      wife: `은혜로우신 하나님 아버지, 바쁜 주중에도 우리 부부가 잠시 멈춰 주님께 예배할 수 있음에 감사드립니다.\n남편의 지친 마음을 주님께서 위로해 주시고, 우리가 서로를 더 깊이 이해하며 주님 안에서 하나 되게 하옵소서.\n오늘 함께 올린 기도제목을 주님 손에 올려드리오니, 가장 좋은 때에 가장 선한 길로 응답하여 주옵소서.\n예수님의 이름으로 기도드립니다. 아멘.`
+    };
+
+    const DEFAULT_SONGS = [
+      { title: "축복송 (야곱의 축복)", url: "https://www.youtube.com/results?search_query=야곱의+축복+찬양" },
+      { title: "하나님의 은혜", url: "https://www.youtube.com/results?search_query=하나님의+은혜+찬양" },
+      { title: "이 땅에 오직 주밖에 없네", url: "https://www.youtube.com/results?search_query=오직+주밖에+없네+찬양" }
+    ];
+
+    const DEFAULT_QT = {
+      title: "서로 사랑하며 세워가는 믿음의 가정",
+      ref: "에베소서 4:2-3",
+      body: "모든 겸손과 온유로 하고 오래 참음으로 사랑 가운데서 서로 용납하고, 평안의 매는 줄로 성령이 하나 되게 하신 것을 힘써 지키라."
+    };
+
+    // =========================================================================
+    // 주차 계산 유틸리티 (예: 2026-12-W4)
+    // =========================================================================
+    function getWeekInfo(date = new Date()) {
+      const y = date.getFullYear();
+      const m = date.getMonth() + 1;
+      const w = Math.min(4, Math.ceil(date.getDate() / 7));
+      return {
+        key: `${y}-${String(m).padStart(2, "0")}-W${w}`,
+        monthKey: `${y}-${String(m).padStart(2, "0")}`,
+        year: y,
+        month: m,
+        week: w,
+        label: `${y}년 ${m}월 ${w}주차`
+      };
+    }
+
+    // =========================================================================
+    // 상태 관리 (LocalStorage + Firestore 동기화)
+    // =========================================================================
+    const STORAGE_KEY = "wedding_sanctuary_state_v2";
+
+    let state = loadLocalState();
+    let currentStep = 0; // 0..6
+    let blessingIdx = 0;
+    let lordsPrayerVer = "krv";
+    let questionSetIdx = 0;
+    let sharingMemo = "";
+    let shareWithAdmin = true;
+    let sharedPrayerNote = "";
+    let closingRole = "husband"; // 'husband' | 'wife'
+    let showPrayerGuide = false;
+    let editingQt = false;
+    let prayerFilter = "all";
+    let lastKakaoText = "";
+    let adminUnlocked = false;
+
+    function loadLocalState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try { return JSON.parse(raw); } catch (e) {}
+      }
+      return {
+        currentFamilyId: "fam-1",
+        families: [
+          { id: "fam-1", name: "김믿음·이소망 가정", routineDay: "매주 수요일", routineTime: "21:30" },
+          { id: "fam-2", name: "박은혜·최사랑 가정", routineDay: "매주 목요일", routineTime: "22:00" },
+          { id: "fam-3", name: "정평안·한기쁨 가정", routineDay: "매주 화요일", routineTime: "21:00" }
+        ],
+        songs: [...DEFAULT_SONGS],
+        qt: { ...DEFAULT_QT },
+        prayers: [
+          { id: "p1", familyId: "fam-1", category: "부부", text: "서로의 말에 귀 기울이며 온유하게 대화하는 부부 되게 하소서", answered: false, checked: true },
+          { id: "p2", familyId: "fam-1", category: "가정", text: "주중 가정예배의 습관이 기쁨으로 자리 잡게 하소서", answered: false, checked: true }
+        ],
+        logs: []
+      };
+    }
+
+    function saveLocalState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getCurrentFamily() {
+      return state.families.find(f => f.id === state.currentFamilyId) || state.families[0];
+    }
+
+    // Firebase 실시간 구독 (설정 시 자동 활성화)
+    function initRealtimeSync() {
+      if (!isFirebaseLive || !db) return;
+
+      db.collection("families").onSnapshot(snap => {
+        if (!snap.empty) {
+          state.families = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          if (!state.families.some(f => f.id === state.currentFamilyId) && state.families.length > 0) {
+            state.currentFamilyId = state.families[0].id;
+          }
+          saveLocalState();
+          renderAll();
+        }
+      });
+
+      db.collection("worship_logs").orderBy("createdAt", "desc").onSnapshot(snap => {
+        state.logs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        saveLocalState();
+        renderAll();
+      });
+    }
+
+    async function syncFamilyToDb(family) {
+      if (!isFirebaseLive || !db) return;
+      await db.collection("families").doc(family.id).set(family, { merge: true });
+    }
+
+    async function deleteFamilyFromDb(familyId) {
+      if (!isFirebaseLive || !db) return;
+      await db.collection("families").doc(familyId).delete();
+    }
+
+    async function syncLogToDb(log) {
+      if (!isFirebaseLive || !db) return;
+      await db.collection("worship_logs").doc(log.id).set(log);
+    }
+
+    // =========================================================================
+    // UI 유틸리티
+    // =========================================================================
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(`view-${tab}`).classList.add("active");
+      document.querySelectorAll(".nav-item").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+      if (tab === "worship") renderWorshipStep();
+      if (tab === "records") renderRecords();
+      if (tab === "home") renderHome();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function startWorship() {
+      currentStep = 0;
+      switchTab("worship");
+    }
+
+    function adjustFont(delta) {
+      const root = document.documentElement;
+      const cur = parseInt(getComputedStyle(root).getPropertyValue("--worship-font-size")) || 16;
+      const next = Math.max(13, Math.min(22, cur + delta));
+      root.style.setProperty("--worship-font-size", `${next}px`);
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function closeBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    // =========================================================================
+    // RENDER: HOME
+    // =========================================================================
+    function renderHome() {
+      const fam = getCurrentFamily();
+      const wi = getWeekInfo();
+
+      document.getElementById("currentFamilyLabel").textContent = fam ? fam.name : "가정 선택";
+      document.getElementById("homeWeekBadge").textContent = `${wi.label} · 주중 가정예배`;
+
+      const famMonthLogs = state.logs.filter(l => l.familyId === fam.id && l.weekKey.startsWith(wi.monthKey));
+      const doneWeeks = new Set(famMonthLogs.map(l => l.weekKey));
+      const count = Math.min(4, doneWeeks.size);
+      const pct = Math.round((count / 4) * 100);
+
+      const circumference = 251.2;
+      document.getElementById("progressRing").style.strokeDashoffset = circumference - (circumference * pct) / 100;
+      document.getElementById("ringPercent").textContent = `${pct}%`;
+      document.getElementById("ringCount").textContent = `${count} / 4주`;
+
+      const dotsHtml = [1, 2, 3, 4].map(w => {
+        const key = `${wi.monthKey}-W${w}`;
+        const isDone = doneWeeks.has(key);
+        return `<div class="week-dot ${isDone ? "done" : ""}">${w}주차 ${isDone ? "✓" : ""}</div>`;
+      }).join("");
+      document.getElementById("weekDots").innerHTML = dotsHtml;
+
+      document.getElementById("homeQtTitle").textContent = state.qt.title;
+      document.getElementById("homeQtRef").textContent = state.qt.ref;
+      document.getElementById("homeQtPreview").textContent = state.qt.body;
+
+      document.getElementById("routineDisplay").textContent = `${fam.routineDay || "매주 수요일"} ${formatTimeKorean(fam.routineTime || "21:30")}`;
+      document.getElementById("routineDay").value = fam.routineDay || "매주 수요일";
+      document.getElementById("routineTime").value = fam.routineTime || "21:30";
+    }
+
+    function formatTimeKorean(t) {
+      if (!t) return "";
+      const [hStr, m] = t.split(":");
+      const h = parseInt(hStr, 10);
+      const ampm = h >= 12 ? "오후" : "오전";
+      const h12 = h % 12 === 0 ? 12 : h % 12;
+      return `${ampm} ${h12}:${m}`;
+    }
+
+    function toggleRoutineEdit() {
+      const el = document.getElementById("routineEditor");
+      el.style.display = el.style.display === "none" ? "block" : "none";
+    }
+
+    function saveRoutine() {
+      const fam = getCurrentFamily();
+      fam.routineDay = document.getElementById("routineDay").value;
+      fam.routineTime = document.getElementById("routineTime").value;
+      saveLocalState();
+      syncFamilyToDb(fam);
+      toggleRoutineEdit();
+      renderHome();
+      showToast("예배 약속 시간이 저장되었습니다.");
+    }
+
+    // =========================================================================
+    // RENDER: WORSHIP (7 STEPS)
+    // =========================================================================
+    const STEP_TITLES = [
+      "마음 열기 (축복의 말)",
+      "시작 기도 (주기도문)",
+      "찬양 드리기",
+      "말씀 읽기 (QT)",
+      "부부 나눔 질문",
+      "합심 기도",
+      "마무리 대표기도"
+    ];
+
+    function renderWorshipStep() {
+      // Story Bar
+      const barHtml = STEP_TITLES.map((_, idx) => {
+        const cls = idx < currentStep ? "filled" : idx === currentStep ? "current" : "";
+        return `<div class="story-seg ${cls}" onclick="jumpStep(${idx})"></div>`;
+      }).join("");
+      document.getElementById("storyBar").innerHTML = barHtml;
+      document.getElementById("stepBadge").textContent = `STEP ${currentStep + 1} / 7 · ${STEP_TITLES[currentStep]}`;
+
+      document.getElementById("prevStepBtn").style.visibility = currentStep === 0 ? "hidden" : "visible";
+      const nextBtn = document.getElementById("nextStepBtn");
+      nextBtn.textContent = currentStep === 6 ? "✨ 가정예배 완료하기" : "다음 순서 →";
+
+      const card = document.getElementById("worshipCard");
+      const fam = getCurrentFamily();
+
+      if (currentStep === 0) {
+        card.innerHTML = `
+          <div class="section-label">STEP 1 · OPENING BLESSING</div>
+          <div class="serif" style="font-size:20px;font-weight:700;margin-bottom:8px;">서로를 향한 축복의 말</div>
+          <p class="muted" style="margin-top:0;">예배를 시작하며 배우자의 손을 잡고 아래 문구로 따뜻하게 축복해 주세요.</p>
+          <div class="quote-box serif" style="white-space:pre-line;">${BLESSINGS[blessingIdx]}</div>
+          <button class="btn-outline" style="width:100%;" onclick="cycleBlessing()">🔄 다른 축복 멘트 보기</button>
+        `;
+      } else if (currentStep === 1) {
+        card.innerHTML = `
+          <div class="section-label">STEP 2 · THE LORD'S PRAYER</div>
+          <div class="serif" style="font-size:20px;font-weight:700;margin-bottom:12px;">주기도문으로 예배 열기</div>
+          <div class="toggle-pills">
+            <button class="toggle-pill ${lordsPrayerVer === "krv" ? "active" : ""}" onclick="setLordsPrayerVer('krv')">개역개정</button>
+            <button class="toggle-pill ${lordsPrayerVer === "nkrv" ? "active" : ""}" onclick="setLordsPrayerVer('nkrv')">새번역</button>
+          </div>
+          <div class="worship-body serif" style="white-space:pre-line;background:rgba(15,23,42,0.5);padding:16px;border-radius:14px;">${LORDS_PRAYER[lordsPrayerVer]}</div>
+        `;
+      } else if (currentStep === 2) {
+        const listHtml = state.songs.map((s, i) => `
+          <div class="song-item">
+            <div style="font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;">🎵 ${escapeHtml(s.title)}</div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <a class="song-play" href="${escapeHtml(s.url)}" target="_blank" rel="noopener">▶ 재생</a>
+              ${i >= 3 ? `<button class="btn-ghost" onclick="removeSong(${i})">✕</button>` : ""}
+            </div>
+          </div>
+        `).join("");
+        card.innerHTML = `
+          <div class="section-label">STEP 3 · PRAISE & WORSHIP</div>
+          <div class="serif" style="font-size:20px;font-weight:700;margin-bottom:8px;">함께 부르는 찬양</div>
+          <p class="muted" style="margin-top:0;">유튜브 링크를 눌러 부부가 함께 찬양을 올려드리세요.</p>
+          ${listHtml}
+          <div class="divider"></div>
+          <div class="section-label">우리 부부 찬양 추가</div>
+          <input id="addSongTitle" class="input-dark" placeholder="찬양 제목" style="margin-bottom:8px;" />
+          <input id="addSongUrl" class="input-dark" placeholder="유튜브 링크 (비워두면 자동 검색)" style="margin-bottom:8px;" />
+          <button class="btn-outline" style="width:100%;" onclick="addSong()">+ 찬양 추가</button>
+        `;
+      } else if (currentStep === 3) {
+        if (!editingQt) {
+          card.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div class="section-label" style="margin:0;">STEP 4 · SCRIPTURE & QT</div>
+              <button class="btn-ghost" onclick="toggleEditQt(true)">말씀 수정</button>
+            </div>
+            <div class="serif" style="font-size:20px;font-weight:700;margin:10px 0 4px;">${escapeHtml(state.qt.title)}</div>
+            <div style="color:var(--gold-main);font-size:13px;font-weight:600;margin-bottom:14px;">${escapeHtml(state.qt.ref)}</div>
+            <div class="quote-box worship-body serif" style="white-space:pre-line;">${escapeHtml(state.qt.body)}</div>
+          `;
+        } else {
+          card.innerHTML = `
+            <div class="section-label">QT 본문 직접 수정</div>
+            <input id="editQtTitle" class="input-dark" value="${escapeHtml(state.qt.title)}" placeholder="제목" style="margin-bottom:8px;" />
+            <input id="editQtRef" class="input-dark" value="${escapeHtml(state.qt.ref)}" placeholder="성경 구절 (예: 로마서 12:1)" style="margin-bottom:8px;" />
+            <textarea id="editQtBody" class="textarea-dark" placeholder="말씀 본문 및 묵상">${escapeHtml(state.qt.body)}</textarea>
+            <div style="display:flex;gap:8px;margin-top:10px;">
+              <button class="btn-ghost" style="flex:1;" onclick="toggleEditQt(false)">취소</button>
+              <button class="btn-outline" style="flex:1;" onclick="saveQt()">저장</button>
+            </div>
+          `;
+        }
+      } else if (currentStep === 4) {
+        const qs = QUESTION_SETS[questionSetIdx];
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div class="section-label" style="margin:0;">STEP 5 · COUPLE SHARING</div>
+            <button class="btn-ghost" onclick="cycleQuestions()">🔄 질문 바꾸기</button>
+          </div>
+          <div class="serif" style="font-size:20px;font-weight:700;margin-bottom:12px;">부부 나눔 시간</div>
+          <div class="quote-box worship-body">
+            <div style="margin-bottom:10px;"><strong style="color:var(--gold-light);">Q1.</strong> ${qs[0]}</div>
+            <div><strong style="color:var(--gold-light);">Q2.</strong> ${qs[1]}</div>
+          </div>
+          <label class="section-label" style="margin-top:14px;">오늘 나눈 감사 & 깨달음 메모 (선택)</label>
+          <textarea id="sharingMemoInput" class="textarea-dark" placeholder="오늘 함께 나눈 이야기를 짧게 기록해 두세요..." oninput="sharingMemo = this.value">${escapeHtml(sharingMemo)}</textarea>
+        `;
+      } else if (currentStep === 5) {
+        const famPrayers = state.prayers.filter(p => p.familyId === fam.id && !p.answered);
+        const prayersHtml = famPrayers.length
+          ? famPrayers.map(p => `
+            <label class="prayer-item" style="cursor:pointer;">
+              <input type="checkbox" class="prayer-check" ${p.checked ? "checked" : ""} onchange="togglePrayerCheck('${p.id}', this.checked)" />
+              <div style="flex:1;">
+                <span class="tag">${escapeHtml(p.category)}</span>
+                <div style="margin-top:4px;font-size:14px;line-height:1.5;">${escapeHtml(p.text)}</div>
+              </div>
+            </label>
+          `).join("")
+          : `<p class="muted">등록된 기도제목이 없습니다. 아래에서 추가해 보세요.</p>`;
+
+        card.innerHTML = `
+          <div class="section-label">STEP 6 · TOGETHER IN PRAYER</div>
+          <div class="serif" style="font-size:20px;font-weight:700;margin-bottom:8px;">합심 기도</div>
+          <p class="muted" style="margin-top:0;">오늘 함께 기도할 제목들을 체크하고 손을 맞잡고 기도하세요.</p>
+          ${prayersHtml}
+          <div style="display:flex;gap:8px;margin-top:10px;">
+            <input id="quickPrayerInput" class="input-dark" placeholder="기도제목 바로 추가" />
+            <button class="btn-outline" style="flex-shrink:0;" onclick="addQuickPrayer()">추가</button>
+          </div>
+          <div class="divider"></div>
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:8px;">
+            <input type="checkbox" class="prayer-check" ${shareWithAdmin ? "checked" : ""} onchange="shareWithAdmin = this.checked; renderWorshipStep();" />
+            <span style="font-size:13px;font-weight:600;color:var(--gold-light);">샘터 관리자(리더)와 기도제목 공유하기</span>
+          </label>
+          ${shareWithAdmin ? `<input class="input-dark" placeholder="샘터에 함께 중보 요청할 한 줄 기도제목 (선택)" value="${escapeHtml(sharedPrayerNote)}" oninput="sharedPrayerNote = this.value" />` : ""}
+        `;
+      } else if (currentStep === 6) {
+        card.innerHTML = `
+          <div class="section-label">STEP 7 · CLOSING PRAYER</div>
+          <div class="serif" style="font-size:20px;font-weight:700;margin-bottom:6px;">마무리 대표기도</div>
+          <p class="muted" style="margin-top:0;">오늘 가정예배를 마무리하며 대표로 기도할 분을 선택해 주세요.</p>
+          <div class="role-grid">
+            <div class="role-card ${closingRole === "husband" ? "active" : ""}" onclick="setClosingRole('husband')">
+              <div style="font-size:26px;margin-bottom:4px;">🤵</div>
+              <div style="font-weight:700;font-size:14px;">남편이 대표기도</div>
+            </div>
+            <div class="role-card ${closingRole === "wife" ? "active" : ""}" onclick="setClosingRole('wife')">
+              <div style="font-size:26px;margin-bottom:4px;">👰</div>
+              <div style="font-weight:700;font-size:14px;">아내가 대표기도</div>
+            </div>
+          </div>
+          <button class="btn-outline" style="width:100%;margin-bottom:10px;" onclick="togglePrayerGuide()">
+            ${showPrayerGuide ? "▲ 대표기도 예시 가이드 접기" : "▼ 대표기도 예시 가이드 펼치기"}
+          </button>
+          ${showPrayerGuide ? `<div class="quote-box worship-body serif" style="white-space:pre-line;">${CLOSING_PRAYER_GUIDE[closingRole]}</div>` : ""}
+        `;
+      }
+    }
+
+    function jumpStep(idx) {
+      currentStep = idx;
+      renderWorshipStep();
+    }
+
+    function moveStep(dir) {
+      if (dir === 1 && currentStep === 6) {
+        completeWorship();
+        return;
+      }
+      currentStep = Math.max(0, Math.min(6, currentStep + dir));
+      renderWorshipStep();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function cycleBlessing() {
+      blessingIdx = (blessingIdx + 1) % BLESSINGS.length;
+      renderWorshipStep();
+    }
+
+    function setLordsPrayerVer(ver) {
+      lordsPrayerVer = ver;
+      renderWorshipStep();
+    }
+
+    function addSong() {
+      const title = document.getElementById("addSongTitle").value.trim();
+      let url = document.getElementById("addSongUrl").value.trim();
+      if (!title) return showToast("찬양 제목을 입력해 주세요.");
+      if (!url) url = `https://www.youtube.com/results?search_query=${encodeURIComponent(title + " 찬양")}`;
+      state.songs.push({ title, url });
+      saveLocalState();
+      renderWorshipStep();
+      showToast("찬양이 추가되었습니다.");
+    }
+
+    function removeSong(idx) {
+      state.songs.splice(idx, 1);
+      saveLocalState();
+      renderWorshipStep();
+    }
+
+    function toggleEditQt(flag) {
+      editingQt = flag;
+      renderWorshipStep();
+    }
+
+    function saveQt() {
+      state.qt.title = document.getElementById("editQtTitle").value.trim() || DEFAULT_QT.title;
+      state.qt.ref = document.getElementById("editQtRef").value.trim() || DEFAULT_QT.ref;
+      state.qt.body = document.getElementById("editQtBody").value.trim() || DEFAULT_QT.body;
+      editingQt = false;
+      saveLocalState();
+      renderWorshipStep();
+      showToast("이번 주 말씀이 수정되었습니다.");
+    }
+
+    function cycleQuestions() {
+      questionSetIdx = (questionSetIdx + 1) % QUESTION_SETS.length;
+      renderWorshipStep();
+    }
+
+    function togglePrayerCheck(id, checked) {
+      const p = state.prayers.find(x => x.id === id);
+      if (p) {
+        p.checked = checked;
+        saveLocalState();
+      }
+    }
+
+    function addQuickPrayer() {
+      const input = document.getElementById("quickPrayerInput");
+      const text = input.value.trim();
+      if (!text) return;
+      const fam = getCurrentFamily();
+      state.prayers.unshift({
+        id: "p-" + Date.now(),
+        familyId: fam.id,
+        category: "부부",
+        text,
+        answered: false,
+        checked: true
+      });
+      saveLocalState();
+      renderWorshipStep();
+      showToast("기도제목이 추가되었습니다.");
+    }
+
+    function setClosingRole(role) {
+      closingRole = role;
+      renderWorshipStep();
+    }
+
+    function togglePrayerGuide() {
+      showPrayerGuide = !showPrayerGuide;
+      renderWorshipStep();
+    }
+
+    async function completeWorship() {
+      const fam = getCurrentFamily();
+      const wi = getWeekInfo();
+      const now = new Date();
+      const roleLabel = closingRole === "husband" ? "남편" : "아내";
+
+      const checkedPrayers = state.prayers
+        .filter(p => p.familyId === fam.id && !p.answered && p.checked)
+        .map(p => p.text);
+
+      const sharedText = shareWithAdmin
+        ? (sharedPrayerNote.trim() || checkedPrayers[0] || "")
+        : "";
+
+      const log = {
+        id: "log-" + Date.now(),
+        familyId: fam.id,
+        familyName: fam.name,
+        weekKey: wi.key,
+        weekLabel: wi.label,
+        dateStr: `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, "0")}.${String(now.getDate()).padStart(2, "0")} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`,
+        qtTitle: state.qt.title,
+        qtRef: state.qt.ref,
+        sharingMemo: sharingMemo.trim(),
+        closingRole: roleLabel,
+        sharedPrayer: sharedText,
+        createdAt: now.getTime()
+      };
+
+      state.logs.unshift(log);
+      saveLocalState();
+      await syncLogToDb(log);
+
+      lastKakaoText = buildKakaoCert(log);
+      document.getElementById("completeSummary").textContent = `${fam.name} · ${wi.label} 가정예배 완료 (${roleLabel} 대표기도)`;
+      document.getElementById("kakaoPreview").textContent = lastKakaoText;
+
+      sharingMemo = "";
+      sharedPrayerNote = "";
+      openModal("completeModal");
+      renderHome();
+    }
+
+    function buildKakaoCert(log) {
+      let msg = `🕯️ [웨딩샘터 가정예배 완료]\n`;
+      msg += `• 가정: ${log.familyName}\n`;
+      msg += `• 주차: ${log.weekLabel}\n`;
+      msg += `• 말씀: ${log.qtTitle} (${log.qtRef})\n`;
+      msg += `• 마무리 대표기도: ${log.closingRole}\n`;
+      if (log.sharingMemo) {
+        msg += `• 나눔 한 줄: "${log.sharingMemo}"\n`;
+      }
+      msg += `\n주중에도 가정의 제단을 세우게 하신 주님께 감사합니다! 🙏`;
+      return msg;
+    }
+
+    function copyKakaoText(customText) {
+      const text = customText || lastKakaoText;
+      navigator.clipboard.writeText(text).then(() => {
+        showToast("카카오톡 인증 문구가 복사되었습니다!");
+      }).catch(() => {
+        showToast("복사에 실패했습니다. 직접 선택해 복사해 주세요.");
+      });
+    }
+
+    function finishCompleteModal() {
+      closeModal("completeModal");
+      currentStep = 0;
+      switchTab("home");
+    }
+
+    // =========================================================================
+    // RENDER: PRAYER & HISTORY
+    // =========================================================================
+    function switchRecordSubTab(sub) {
+      document.getElementById("subTabPrayer").classList.toggle("active", sub === "prayer");
+      document.getElementById("subTabHistory").classList.toggle("active", sub === "history");
+      document.getElementById("record-prayer-panel").style.display = sub === "prayer" ? "block" : "none";
+      document.getElementById("record-history-panel").style.display = sub === "history" ? "block" : "none";
+      renderRecords();
+    }
+
+    function setPrayerFilter(filter, btn) {
+      prayerFilter = filter;
+      document.querySelectorAll("[data-pfilter]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderRecords();
+    }
+
+    function addPrayerFromTab() {
+      const cat = document.getElementById("newPrayerCat").value;
+      const input = document.getElementById("newPrayerText");
+      const text = input.value.trim();
+      if (!text) return showToast("기도제목을 입력해 주세요.");
+      const fam = getCurrentFamily();
+      state.prayers.unshift({
+        id: "p-" + Date.now(),
+        familyId: fam.id,
+        category: cat,
+        text,
+        answered: false,
+        checked: true
+      });
+      input.value = "";
+      saveLocalState();
+      renderRecords();
+      showToast("기도제목이 등록되었습니다.");
+    }
+
+    function togglePrayerAnswered(id) {
+      const p = state.prayers.find(x => x.id === id);
+      if (p) {
+        p.answered = !p.answered;
+        saveLocalState();
+        renderRecords();
+      }
+    }
+
+    function deletePrayer(id) {
+      state.prayers = state.prayers.filter(x => x.id !== id);
+      saveLocalState();
+      renderRecords();
+    }
+
+    function renderRecords() {
+      const fam = getCurrentFamily();
+      let list = state.prayers.filter(p => p.familyId === fam.id);
+      if (prayerFilter === "active") list = list.filter(p => !p.answered);
+      if (prayerFilter === "answered") list = list.filter(p => p.answered);
+
+      const pContainer = document.getElementById("prayerListContainer");
+      pContainer.innerHTML = list.length
+        ? list.map(p => `
+          <div class="prayer-item">
+            <div style="flex:1;">
+              <div style="margin-bottom:6px;">
+                <span class="tag">${escapeHtml(p.category)}</span>
+                ${p.answered ? `<span class="tag done">응답됨 ✓</span>` : ""}
+              </div>
+              <div style="font-size:14px;line-height:1.55;${p.answered ? "text-decoration:line-through;opacity:0.65;" : ""}">${escapeHtml(p.text)}</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <button class="btn-ghost" onclick="togglePrayerAnswered('${p.id}')">${p.answered ? "되돌리기" : "응답"}</button>
+              <button class="btn-ghost" onclick="deletePrayer('${p.id}')">삭제</button>
+            </div>
+          </div>
+        `).join("")
+        : `<div class="glass-card" style="text-align:center;"><p class="muted" style="margin:0;">표시할 기도제목이 없습니다.</p></div>`;
+
+      // History Timeline
+      const logs = state.logs.filter(l => l.familyId === fam.id);
+      const hContainer = document.getElementById("historyTimelineContainer");
+      if (!logs.length) {
+        hContainer.innerHTML = `<div class="glass-card" style="text-align:center;"><p class="muted" style="margin:0;">아직 완료된 예배 기록이 없습니다.<br/>첫 가정예배를 시작해 보세요!</p></div>`;
+      } else {
+        hContainer.innerHTML = `<div class="timeline">` + logs.map(l => `
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="glass-card" style="margin-bottom:0;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <span class="tag">${escapeHtml(l.weekLabel)}</span>
+                <span style="font-size:11px;color:var(--text-muted);">${escapeHtml(l.dateStr)}</span>
+              </div>
+              <div class="serif" style="font-size:15px;font-weight:700;margin-bottom:4px;">${escapeHtml(l.qtTitle)}</div>
+              <div style="font-size:12px;color:var(--gold-main);margin-bottom:8px;">${escapeHtml(l.qtRef)} · 마무리 대표기도: ${escapeHtml(l.closingRole)}</div>
+              ${l.sharingMemo ? `<p class="muted" style="margin:0 0 10px;line-height:1.5;">"${escapeHtml(l.sharingMemo)}"</p>` : ""}
+              <button class="btn-ghost" onclick='copyKakaoText(${JSON.stringify(buildKakaoCert(l))})'>💬 인증 문구 다시 복사</button>
+            </div>
+          </div>
+        `).join("") + `</div>`;
+      }
+    }
+
+    // =========================================================================
+    // FAMILY SELECTOR MODAL
+    // =========================================================================
+    function openFamilyModal() {
+      renderFamilyModalList();
+      openModal("familyModal");
+    }
+
+    function renderFamilyModalList() {
+      const box = document.getElementById("familyListBox");
+      box.innerHTML = state.families.map(f => `
+        <div class="song-item" style="cursor:pointer;${f.id === state.currentFamilyId ? "border-color:var(--gold-main);background:rgba(229,192,123,0.12);" : ""}" onclick="selectFamily('${f.id}')">
+          <div style="font-weight:600;font-size:14px;">🕯️ ${escapeHtml(f.name)}</div>
+          ${f.id === state.currentFamilyId ? `<span class="tag">선택됨</span>` : `<span class="muted" style="font-size:12px;">선택</span>`}
+        </div>
+      `).join("");
+    }
+
+    function selectFamily(id) {
+      state.currentFamilyId = id;
+      saveLocalState();
+      closeModal("familyModal");
+      renderAll();
+      showToast(`${getCurrentFamily().name}으로 전환되었습니다.`);
+    }
+
+    async function registerFamily() {
+      const input = document.getElementById("newFamilyName");
+      const name = input.value.trim();
+      if (!name) return showToast("가정 이름을 입력해 주세요.");
+      const fam = { id: "fam-" + Date.now(), name, routineDay: "매주 수요일", routineTime: "21:30" };
+      state.families.push(fam);
+      state.currentFamilyId = fam.id;
+      input.value = "";
+      saveLocalState();
+      await syncFamilyToDb(fam);
+      closeModal("familyModal");
+      renderAll();
+      showToast(`${name}이(가) 등록되었습니다.`);
+    }
+
+    // =========================================================================
+    // ADMIN DASHBOARD MODAL
+    // =========================================================================
+    function openAdminModal() {
+      document.getElementById("syncModeBadge").textContent = isFirebaseLive
+        ? "🟢 Firebase 실시간 클라우드 연동됨"
+        : "🟡 로컬 테스트 모드 (Firebase 설정 시 실시간 공유)";
+      document.getElementById("adminPinGate").style.display = adminUnlocked ? "none" : "block";
+      document.getElementById("adminDashboardBody").style.display = adminUnlocked ? "block" : "none";
+      document.getElementById("adminPinInput").value = "";
+      if (adminUnlocked) {
+        populateAdminWeeks();
+        renderAdminStats();
+      }
+      openModal("adminModal");
+    }
+
+    function verifyAdminPin() {
+      const val = document.getElementById("adminPinInput").value.trim();
+      if (val === ADMIN_PIN) {
+        adminUnlocked = true;
+        document.getElementById("adminPinGate").style.display = "none";
+        document.getElementById("adminDashboardBody").style.display = "block";
+        populateAdminWeeks();
+        renderAdminStats();
+      } else {
+        showToast("비밀번호가 올바르지 않습니다.");
+      }
+    }
+
+    function populateAdminWeeks() {
+      const select = document.getElementById("adminWeekSelect");
+      const cur = getWeekInfo();
+      const map = new Map();
+      map.set(cur.key, cur.label);
+      state.logs.forEach(l => map.set(l.weekKey, l.weekLabel));
+      const entries = Array.from(map.entries()).sort((a, b) => b[0].localeCompare(a[0]));
+      select.innerHTML = entries.map(([k, lbl]) => `<option value="${k}">${lbl}</option>`).join("");
+    }
+
+    function renderAdminStats() {
+      const weekKey = document.getElementById("adminWeekSelect").value;
+      const weekLogs = state.logs.filter(l => l.weekKey === weekKey);
+      const logByFamily = new Map();
+      weekLogs.forEach(l => {
+        if (!logByFamily.has(l.familyId)) logByFamily.set(l.familyId, l);
+      });
+
+      const total = state.families.length;
+      const done = state.families.filter(f => logByFamily.has(f.id)).length;
+      const rate = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("statDone").textContent = done;
+      document.getElementById("statRate").textContent = `${rate}%`;
+
+      document.getElementById("adminFamilyStatusList").innerHTML = state.families.map(f => {
+        const log = logByFamily.get(f.id);
+        return `
+          <div class="song-item" style="align-items:flex-start;">
+            <div>
+              <div style="font-weight:700;font-size:14px;">${escapeHtml(f.name)}</div>
+              <div style="font-size:11px;color:var(--text-secondary);margin-top:3px;">
+                ${log ? `완료: ${escapeHtml(log.dateStr)} · 대표기도: ${escapeHtml(log.closingRole)}` : "아직 예배 전입니다"}
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="status-badge ${log ? "ok" : "wait"}">${log ? "완료 ✓" : "미완료"}</span>
+              ${state.families.length > 1 ? `<button class="btn-ghost" onclick="adminDeleteFamily('${f.id}')">✕</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const shared = weekLogs.filter(l => l.sharedPrayer);
+      document.getElementById("adminSharedPrayers").innerHTML = shared.length
+        ? shared.map(l => `
+          <div class="prayer-item">
+            <div>
+              <span class="tag">${escapeHtml(l.familyName)}</span>
+              <div style="margin-top:5px;font-size:13px;line-height:1.5;">${escapeHtml(l.sharedPrayer)}</div>
+            </div>
+          </div>
+        `).join("")
+        : `<p class="muted" style="margin:0;">이번 주에 공유된 기도제목이 아직 없습니다.</p>`;
+    }
+
+    async function adminAddFamily() {
+      const input = document.getElementById("adminNewFamilyInput");
+      const name = input.value.trim();
+      if (!name) return showToast("가정 이름을 입력해 주세요.");
+      const fam = { id: "fam-" + Date.now(), name, routineDay: "매주 수요일", routineTime: "21:30" };
+      state.families.push(fam);
+      input.value = "";
+      saveLocalState();
+      await syncFamilyToDb(fam);
+      renderAdminStats();
+      renderHome();
+      showToast("가정이 추가되었습니다.");
+    }
+
+    async function adminDeleteFamily(id) {
+      if (!confirm("이 가정을 목록에서 삭제할까요?")) return;
+      state.families = state.families.filter(f => f.id !== id);
+      if (state.currentFamilyId === id && state.families.length > 0) {
+        state.currentFamilyId = state.families[0].id;
+      }
+      saveLocalState();
+      await deleteFamilyFromDb(id);
+      renderAdminStats();
+      renderHome();
+      showToast("가정이 삭제되었습니다.");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderAll() {
+      renderHome();
+      if (document.getElementById("view-worship").classList.contains("active")) renderWorshipStep();
+      if (document.getElementById("view-records").classList.contains("active")) renderRecords();
+      if (adminUnlocked && document.getElementById("adminModal").classList.contains("open")) {
+        populateAdminWeeks();
+        renderAdminStats();
+      }
+    }
+
+    // PWA Service Worker 등록
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    initRealtimeSync();
+    renderAll();
+  </script>
+</body>
+</html>
