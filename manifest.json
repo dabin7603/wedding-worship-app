@@ -1,0 +1,18 @@
+{
+  "name": "웨딩샘터 가정예배",
+  "short_name": "웨딩샘터 예배",
+  "description": "청년부 웨딩샘터 부부를 위한 주중 가정예배 모바일 웹앱",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0B1120",
+  "theme_color": "#0B1120",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
