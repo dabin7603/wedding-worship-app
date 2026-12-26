@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#0B1120" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="웨딩 가나샘터 가정예배" />
-  <title>웨딩 가나샘터 가정예배 | Evening Sanctuary</title>
+  <meta name="apple-mobile-web-app-title" content="웨딩샘터 예배" />
+  <title>웨딩샘터 가정예배 | Evening Sanctuary</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
@@ -206,7 +206,7 @@
     .hero-ring-wrap {
       display: flex;
       align-items: center;
-      gap: 20px;
+      gap: 14px;
     }
 
     .ring-box {
@@ -718,9 +718,9 @@
           </div>
           <div style="flex:1;">
             <div class="serif" style="font-size:18px;font-weight:700;line-height:1.4;margin-bottom:6px;">
-              오늘 저녁, 두 사람이<br />주님께 예배드리다
+              오늘 저녁, 두 사람이<br />주님 앞에 머무는 시간
             </div>
-            <div id="homeWeekBadge" class="muted" style="font-size:12px;"></div>
+            <div id="homeWeekBadge" class="muted" style="font-size:11.5px;white-space:nowrap;letter-spacing:-0.02em;"></div>
           </div>
         </div>
         <div class="week-dots" id="weekDots"></div>
@@ -730,7 +730,7 @@
         <div class="section-label">THIS WEEK'S WORD · 이번 주 말씀</div>
         <div id="homeQtTitle" class="serif" style="font-size:18px;font-weight:700;margin-bottom:6px;"></div>
         <div id="homeQtRef" style="font-size:13px;color:var(--gold-main);font-weight:600;margin-bottom:10px;"></div>
-        <p id="homeQtPreview" class="muted" style="margin:0 0 18px;line-height:1.65;"></p>
+        <p id="homeQtPreview" class="muted" style="margin:0 0 18px;line-height:1.65;white-space:pre-line;"></p>
         <button class="btn-gold" onclick="startWorship()">
           <span>✨</span> 오늘의 가정예배 시작하기
         </button>
@@ -887,37 +887,61 @@
 
       <!-- Admin Content -->
       <div id="adminDashboardBody" style="display:none;">
-        <div style="margin-bottom:12px;">
-          <label class="section-label">조회 주차 선택</label>
-          <select id="adminWeekSelect" class="select-dark" onchange="renderAdminStats()"></select>
+        <!-- Admin Sub Tabs -->
+        <div class="toggle-pills" style="width:100%;display:grid;grid-template-columns:1fr 1fr;margin-bottom:16px;">
+          <button id="adminTabStatus" class="toggle-pill active" onclick="switchAdminSubTab('status')">예배 현황</button>
+          <button id="adminTabWord" class="toggle-pill" onclick="switchAdminSubTab('word')">이번 주 말씀 등록</button>
         </div>
 
-        <div class="stat-grid">
-          <div class="stat-box">
-            <div id="statTotal" class="stat-num">0</div>
-            <div class="stat-label">등록 가정</div>
+        <!-- Admin Panel 1: Status & Families -->
+        <div id="admin-panel-status">
+          <div style="margin-bottom:12px;">
+            <label class="section-label">조회 주차 선택</label>
+            <select id="adminWeekSelect" class="select-dark" onchange="renderAdminStats()"></select>
           </div>
-          <div class="stat-box">
-            <div id="statDone" class="stat-num" style="color:var(--emerald);">0</div>
-            <div class="stat-label">예배 완료</div>
+
+          <div class="stat-grid">
+            <div class="stat-box">
+              <div id="statTotal" class="stat-num">0</div>
+              <div class="stat-label">등록 가정</div>
+            </div>
+            <div class="stat-box">
+              <div id="statDone" class="stat-num" style="color:var(--emerald);">0</div>
+              <div class="stat-label">예배 완료</div>
+            </div>
+            <div class="stat-box">
+              <div id="statRate" class="stat-num">0%</div>
+              <div class="stat-label">참여율</div>
+            </div>
           </div>
-          <div class="stat-box">
-            <div id="statRate" class="stat-num">0%</div>
-            <div class="stat-label">참여율</div>
+
+          <div class="section-label">가정별 예배 현황</div>
+          <div id="adminFamilyStatusList" style="margin-bottom:16px;"></div>
+
+          <div class="section-label">샘터 공유 기도제목 모아보기</div>
+          <div id="adminSharedPrayers" style="margin-bottom:16px;"></div>
+
+          <div class="divider"></div>
+          <div class="section-label">관리자 가정 추가</div>
+          <div style="display:flex;gap:8px;">
+            <input id="adminNewFamilyInput" class="input-dark" placeholder="새 가정 이름 입력" />
+            <button class="btn-outline" style="flex-shrink:0;" onclick="adminAddFamily()">추가</button>
           </div>
         </div>
 
-        <div class="section-label">가정별 예배 현황</div>
-        <div id="adminFamilyStatusList" style="margin-bottom:16px;"></div>
-
-        <div class="section-label">샘터 공유 기도제목 모아보기</div>
-        <div id="adminSharedPrayers" style="margin-bottom:16px;"></div>
-
-        <div class="divider"></div>
-        <div class="section-label">관리자 가정 추가</div>
-        <div style="display:flex;gap:8px;">
-          <input id="adminNewFamilyInput" class="input-dark" placeholder="새 가정 이름 입력" />
-          <button class="btn-outline" style="flex-shrink:0;" onclick="adminAddFamily()">추가</button>
+        <!-- Admin Panel 2: Weekly Word Registration -->
+        <div id="admin-panel-word" style="display:none;">
+          <div class="section-label">THIS WEEK'S WORD · 전체 가정 공통 말씀 등록</div>
+          <p class="muted" style="margin-top:0;line-height:1.55;">
+            여기서 등록한 말씀은 모든 가정의 홈 화면과 예배 4단계에 자동 반영됩니다. (일반 가정은 수정할 수 없습니다.)
+          </p>
+          <label class="section-label" style="margin-top:12px;">말씀 제목</label>
+          <input id="adminQtTitle" class="input-dark" placeholder="예: 서로 사랑하며 세워가는 믿음의 가정" style="margin-bottom:10px;" />
+          <label class="section-label">성경 구절</label>
+          <input id="adminQtRef" class="input-dark" placeholder="예: 에베소서 4:2-3" style="margin-bottom:10px;" />
+          <label class="section-label">말씀 본문 및 묵상</label>
+          <textarea id="adminQtBody" class="textarea-dark" style="min-height:130px;margin-bottom:14px;" placeholder="이번 주 함께 나눌 성경 본문이나 묵상 내용을 입력하세요."></textarea>
+          <button class="btn-gold" onclick="adminSaveQt()">📖 이번 주 말씀 등록 (전체 반영)</button>
         </div>
       </div>
     </div>
@@ -929,13 +953,12 @@
     // 비워두면 브라우저 저장소(localStorage) 기반의 로컬 모드로 즉시 동작합니다.
     // =========================================================================
     const FIREBASE_CONFIG = {
-        apiKey: "AIzaSyDaCuvgGBDCPzhSyPuziXLo-kkhAqATA3k",
-        authDomain: "worship-f4840.firebaseapp.com",
-        projectId: "worship-f4840",
-        storageBucket: "worship-f4840.firebasestorage.app",
-        messagingSenderId: "393762653662",
-        appId: "1:393762653662:web:9ba44e977c9c8b813d894f",
-        measurementId: "G-L6LP868132"
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
     };
 
     const ADMIN_PIN = "1234"; // 원하시는 관리자 비밀번호로 변경하세요.
@@ -965,10 +988,7 @@
       "두 손을 모으고 서로를 향해 웃으며 인사해 주세요.\n\"바쁜 일상 속에서도 잠시 멈춰 주님 앞에 선 오늘이 참 귀해. 우리 가정의 주인이신 하나님께서 오늘 밤 우리에게 새 힘을 주실 거야.\""
     ];
 
-    const LORDS_PRAYER = {
-      krv: `하늘에 계신 우리 아버지여\n이름이 거룩히 여김을 받으시오며\n나라가 임하시오며\n뜻이 하늘에서 이루어진 것 같이 땅에서도 이루어지이다\n오늘 우리에게 일용할 양식을 주시옵고\n우리가 우리에게 죄 지은 자를 사하여 준 것 같이\n우리 죄를 사하여 주시옵고\n우리를 시험에 들게 하지 마시옵고\n다만 악에서 구하시옵소서\n나라와 권세와 영광이 아버지께 영원히 있사옵나이다. 아멘.`,
-      nkrv: `하늘에 계신 우리 아버지,\n아버지의 이름을 거룩하게 하시며\n아버지의 나라가 오게 하시며\n아버지의 뜻이 하늘에서와 같이 땅에서도 이루어지게 하소서.\n오늘 우리에게 일용할 양식을 주시고\n우리가 우리에게 잘못한 사람을 용서하여 준 것 같이\n우리 죄를 용서하여 주시고\n우리를 시험에 빠지지 않게 하시고 악에서 구하소서.\n나라와 권능과 영광이 영원히 아버지의 것입니다. 아멘.`
-    };
+    const LORDS_PRAYER_KRV = `하늘에 계신 우리 아버지여\n이름이 거룩히 여김을 받으시오며\n나라가 임하시오며\n뜻이 하늘에서 이루어진 것 같이 땅에서도 이루어지이다\n오늘 우리에게 일용할 양식을 주시옵고\n우리가 우리에게 죄 지은 자를 사하여 준 것 같이\n우리 죄를 사하여 주시옵고\n우리를 시험에 들게 하지 마시옵고\n다만 악에서 구하시옵소서\n나라와 권세와 영광이 아버지께 영원히 있사옵나이다. 아멘.`;
 
     const QUESTION_SETS = [
       [
@@ -1027,14 +1047,12 @@
     let state = loadLocalState();
     let currentStep = 0; // 0..6
     let blessingIdx = 0;
-    let lordsPrayerVer = "krv";
     let questionSetIdx = 0;
     let sharingMemo = "";
     let shareWithAdmin = true;
     let sharedPrayerNote = "";
     let closingRole = "husband"; // 'husband' | 'wife'
     let showPrayerGuide = false;
-    let editingQt = false;
     let prayerFilter = "all";
     let lastKakaoText = "";
     let adminUnlocked = false;
@@ -1089,6 +1107,22 @@
         saveLocalState();
         renderAll();
       });
+
+      // 관리자가 등록한 이번 주 말씀 실시간 구독
+      db.collection("settings").doc("weekly_qt").onSnapshot(doc => {
+        if (doc.exists) {
+          const data = doc.data();
+          if (data && (data.title || data.body)) {
+            state.qt = {
+              title: data.title || DEFAULT_QT.title,
+              ref: data.ref || "",
+              body: data.body || DEFAULT_QT.body
+            };
+            saveLocalState();
+            renderAll();
+          }
+        }
+      });
     }
 
     async function syncFamilyToDb(family) {
@@ -1104,6 +1138,14 @@
     async function syncLogToDb(log) {
       if (!isFirebaseLive || !db) return;
       await db.collection("worship_logs").doc(log.id).set(log);
+    }
+
+    async function syncQtToDb(qt) {
+      if (!isFirebaseLive || !db) return;
+      await db.collection("settings").doc("weekly_qt").set({
+        ...qt,
+        updatedAt: Date.now()
+      }, { merge: true });
     }
 
     // =========================================================================
@@ -1255,11 +1297,7 @@
         card.innerHTML = `
           <div class="section-label">STEP 2 · THE LORD'S PRAYER</div>
           <div class="serif" style="font-size:20px;font-weight:700;margin-bottom:12px;">주기도문으로 예배 열기</div>
-          <div class="toggle-pills">
-            <button class="toggle-pill ${lordsPrayerVer === "krv" ? "active" : ""}" onclick="setLordsPrayerVer('krv')">개역개정</button>
-            <button class="toggle-pill ${lordsPrayerVer === "nkrv" ? "active" : ""}" onclick="setLordsPrayerVer('nkrv')">새번역</button>
-          </div>
-          <div class="worship-body serif" style="white-space:pre-line;background:rgba(15,23,42,0.5);padding:16px;border-radius:14px;">${LORDS_PRAYER[lordsPrayerVer]}</div>
+          <div class="worship-body serif" style="white-space:pre-line;background:rgba(15,23,42,0.5);padding:16px;border-radius:14px;">${LORDS_PRAYER_KRV}</div>
         `;
       } else if (currentStep === 2) {
         const listHtml = state.songs.map((s, i) => `
@@ -1283,28 +1321,13 @@
           <button class="btn-outline" style="width:100%;" onclick="addSong()">+ 찬양 추가</button>
         `;
       } else if (currentStep === 3) {
-        if (!editingQt) {
-          card.innerHTML = `
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <div class="section-label" style="margin:0;">STEP 4 · SCRIPTURE & QT</div>
-              <button class="btn-ghost" onclick="toggleEditQt(true)">말씀 수정</button>
-            </div>
-            <div class="serif" style="font-size:20px;font-weight:700;margin:10px 0 4px;">${escapeHtml(state.qt.title)}</div>
-            <div style="color:var(--gold-main);font-size:13px;font-weight:600;margin-bottom:14px;">${escapeHtml(state.qt.ref)}</div>
-            <div class="quote-box worship-body serif" style="white-space:pre-line;">${escapeHtml(state.qt.body)}</div>
-          `;
-        } else {
-          card.innerHTML = `
-            <div class="section-label">QT 본문 직접 수정</div>
-            <input id="editQtTitle" class="input-dark" value="${escapeHtml(state.qt.title)}" placeholder="제목" style="margin-bottom:8px;" />
-            <input id="editQtRef" class="input-dark" value="${escapeHtml(state.qt.ref)}" placeholder="성경 구절 (예: 로마서 12:1)" style="margin-bottom:8px;" />
-            <textarea id="editQtBody" class="textarea-dark" placeholder="말씀 본문 및 묵상">${escapeHtml(state.qt.body)}</textarea>
-            <div style="display:flex;gap:8px;margin-top:10px;">
-              <button class="btn-ghost" style="flex:1;" onclick="toggleEditQt(false)">취소</button>
-              <button class="btn-outline" style="flex:1;" onclick="saveQt()">저장</button>
-            </div>
-          `;
-        }
+        // 읽기 전용 (관리자만 수정 가능)
+        card.innerHTML = `
+          <div class="section-label">STEP 4 · SCRIPTURE & QT</div>
+          <div class="serif" style="font-size:20px;font-weight:700;margin:10px 0 4px;">${escapeHtml(state.qt.title)}</div>
+          <div style="color:var(--gold-main);font-size:13px;font-weight:600;margin-bottom:14px;">${escapeHtml(state.qt.ref)}</div>
+          <div class="quote-box worship-body serif" style="white-space:pre-line;">${escapeHtml(state.qt.body)}</div>
+        `;
       } else if (currentStep === 4) {
         const qs = QUESTION_SETS[questionSetIdx];
         card.innerHTML = `
@@ -1393,11 +1416,6 @@
       renderWorshipStep();
     }
 
-    function setLordsPrayerVer(ver) {
-      lordsPrayerVer = ver;
-      renderWorshipStep();
-    }
-
     function addSong() {
       const title = document.getElementById("addSongTitle").value.trim();
       let url = document.getElementById("addSongUrl").value.trim();
@@ -1413,21 +1431,6 @@
       state.songs.splice(idx, 1);
       saveLocalState();
       renderWorshipStep();
-    }
-
-    function toggleEditQt(flag) {
-      editingQt = flag;
-      renderWorshipStep();
-    }
-
-    function saveQt() {
-      state.qt.title = document.getElementById("editQtTitle").value.trim() || DEFAULT_QT.title;
-      state.qt.ref = document.getElementById("editQtRef").value.trim() || DEFAULT_QT.ref;
-      state.qt.body = document.getElementById("editQtBody").value.trim() || DEFAULT_QT.body;
-      editingQt = false;
-      saveLocalState();
-      renderWorshipStep();
-      showToast("이번 주 말씀이 수정되었습니다.");
     }
 
     function cycleQuestions() {
@@ -1698,6 +1701,7 @@
       if (adminUnlocked) {
         populateAdminWeeks();
         renderAdminStats();
+        populateAdminQtForm();
       }
       openModal("adminModal");
     }
@@ -1710,9 +1714,37 @@
         document.getElementById("adminDashboardBody").style.display = "block";
         populateAdminWeeks();
         renderAdminStats();
+        populateAdminQtForm();
       } else {
         showToast("비밀번호가 올바르지 않습니다.");
       }
+    }
+
+    function switchAdminSubTab(tab) {
+      document.getElementById("adminTabStatus").classList.toggle("active", tab === "status");
+      document.getElementById("adminTabWord").classList.toggle("active", tab === "word");
+      document.getElementById("admin-panel-status").style.display = tab === "status" ? "block" : "none";
+      document.getElementById("admin-panel-word").style.display = tab === "word" ? "block" : "none";
+      if (tab === "word") populateAdminQtForm();
+    }
+
+    function populateAdminQtForm() {
+      document.getElementById("adminQtTitle").value = state.qt.title || "";
+      document.getElementById("adminQtRef").value = state.qt.ref || "";
+      document.getElementById("adminQtBody").value = state.qt.body || "";
+    }
+
+    async function adminSaveQt() {
+      const title = document.getElementById("adminQtTitle").value.trim();
+      const ref = document.getElementById("adminQtRef").value.trim();
+      const body = document.getElementById("adminQtBody").value.trim();
+      if (!title || !body) return showToast("말씀 제목과 본문을 입력해 주세요.");
+
+      state.qt = { title, ref, body };
+      saveLocalState();
+      await syncQtToDb(state.qt);
+      renderAll();
+      showToast("이번 주 말씀이 전체 가정에 반영되었습니다!");
     }
 
     function populateAdminWeeks() {
